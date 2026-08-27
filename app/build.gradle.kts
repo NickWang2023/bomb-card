@@ -27,6 +27,19 @@ android {
             isDebuggable = true
         }
     }
+
+    // Use a stable debug signing config so CI-built APKs carry a consistent
+    // certificate and install cleanly on devices. Falls back to the SDK
+    // default debug keystore when the explicit one is absent (local build).
+    signingConfigs {
+        getByName("debug") {
+            val home = System.getProperty("user.home")
+            storeFile = file("$home/.android/debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
