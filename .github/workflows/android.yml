@@ -57,7 +57,7 @@ jobs:
           echo "this keystore's base64 to the KEYSTORE_BASE64 repo secret."
           # Expose the generated keystore so it can be promoted to a secret
           # for deterministic signing on later runs.
-          base64 < "$KS" > "$RUNNER_TEMP/debug-keystore-b64.txt"
+          base64 < "$KS" > debug-keystore-b64.txt
           echo "generated=true" >> "$GITHUB_OUTPUT"
         fi
 
@@ -72,7 +72,7 @@ jobs:
       uses: actions/upload-artifact@v4
       with:
         name: debug-keystore-bootstrap
-        path: "$RUNNER_TEMP/debug-keystore-b64.txt"
+        path: debug-keystore-b64.txt
         if-no-files-found: ignore
 
     - name: Upload APK
