@@ -14,7 +14,7 @@ object ConfigManager {
     data class BottomLinkConfig(
         val title: String = "💣 炸弹卡片",
         val subtitle: String = "点击了解更多 · 每日心灵鸡汤",
-        val url: String = "https://github.com/NickWang2023/bomb-card",
+        val url: String = "",
         val buttonText: String = "去看看",
         val enabled: Boolean = true
     )
@@ -52,7 +52,7 @@ object ConfigManager {
                 BottomLinkConfig(
                     title = linkJson.optString("title", "💣 炸弹卡片"),
                     subtitle = linkJson.optString("subtitle", "点击了解更多 · 每日心灵鸡汤"),
-                    url = linkJson.optString("url", "https://github.com/NickWang2023/bomb-card"),
+                    url = linkJson.optString("url", ""),
                     buttonText = linkJson.optString("button_text", "去看看"),
                     enabled = linkJson.optBoolean("enabled", true)
                 )
@@ -73,7 +73,7 @@ object ConfigManager {
   "bottom_link": {
     "title": "💣 炸弹卡片",
     "subtitle": "点击了解更多 · 每日心灵鸡汤",
-    "url": "https://github.com/NickWang2023/bomb-card",
+    "url": "",
     "button_text": "去看看",
     "enabled": true
   }
