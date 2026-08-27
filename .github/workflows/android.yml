@@ -64,6 +64,31 @@ jobs:
     - name: Build with Gradle
       run: gradle assembleDebug
 
+    # Verify the APK is actually signed and print its certificate fingerprint
+    # so we can confirm signing worked before downloading/installing.
+    - name: Verify APK signature
+      shell: bash
+      run: |
+        set -euo pipefail
+        APK=$(find app/build/outputs/apk -name '*.apk' | head -1)
+        echo "APK file: $APK"
+        ls -la "$APK"
+        # unzip lists META-INF signing entries (v1) — presence indicates a signed APK
+        echo "--- META-INF signature entries ---"
+        unzip -l "$APK" | grep -iE "META-INF/.*\.(RSA|DSA|EC)|APK SIGNATURE" || echo "NO V1 SIGNATURE FILES FOUND"
+        echo "--- Signature scheme via apksigner (if available) ---"
+        SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+        BT=$(find "$SDK/build-tools" -maxdepth 1 -type d 2>/dev/null | sort -V | tail -1)
+        if [ -n "$BT" ] && [ -x "$BT/apksigner" ]; then
+          "$BT/apksigner" verify --print-certs "$APK" 2>&1
+        else
+          echo "apksigner not found under $SDK; printing v1 signature cert via keytool"
+          for sig in $(unzip -l "$APK" | grep -oiE "META-INF/.*\.(RSA|DSA|EC)" | awk '{print $4}'); do
+            unzip -p "$APK" "$sig" | keytool -printcert -file - 2>/dev/null \
+              | grep -E "Owner|SHA256|Valid" | head
+          done
+        fi
+
     # Share the freshly-generated keystore (only present when no secret was
     # configured) so it can be added to the KEYSTORE_BASE64 secret for stable
     # re-installs on later runs.
