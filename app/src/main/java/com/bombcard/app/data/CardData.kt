@@ -2,6 +2,7 @@ package com.bombcard.app.data
 
 import android.content.Context
 import java.io.File
+import java.util.Calendar
 
 data class SoulCard(
     val id: Int,
@@ -324,6 +325,20 @@ object CardRepository {
     fun getRandomCard(): SoulCard {
         val cards = getAllCards()
         return cards.random()
+    }
+
+    /**
+     * 返回“今日卡”：以本地日期为确定性种子，同一天内多次调用结果一致，
+     * 跨日后自动换成下一张。由此兑现“每日一卡”的产品承诺（区别于换一张的随机）。
+     * 使用 Calendar 而非 java.time，兼容 minSdk 24（API 24/25 无 LocalDate）。
+     */
+    fun getDailyCard(): SoulCard {
+        val cards = getAllCards()
+        check(cards.isNotEmpty()) { "卡片库为空" }
+        val now = Calendar.getInstance()
+        // 以“年 * 1000 + 年内第几天”为种子，保证跨年、跨日都会推进
+        val daySeed = now.get(Calendar.YEAR) * 1000 + now.get(Calendar.DAY_OF_YEAR)
+        return cards[daySeed % cards.size]
     }
 
     fun getCardById(id: Int): SoulCard? {

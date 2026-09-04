@@ -20,15 +20,21 @@ import androidx.compose.ui.unit.dp
 import com.bombcard.app.ui.theme.*
 import com.bombcard.app.utils.ConfigManager
 
+/**
+ * 底部推广栏（组件名沿用早期“天气占位”时期，实际承载配置化推广入口）。
+ *
+ * 上架合规策略：默认不显示（ConfigManager.enabled = false）。
+ * 仅当拥有真实落地页（如公众号文章链接）并把 enabled 置 true 后才对用户可见。
+ */
 @Composable
 fun WeatherWidget() {
     val context = LocalContext.current
     
-    // 从配置文件读取底部链接配置
+    // 从配置读取底部推广栏配置（发布版默认禁用，见 ConfigManager）
     val config = remember { ConfigManager.getBottomLinkConfig(context) }
     
-    // 如果禁用则不显示
-    if (!config.enabled) {
+    // 未启用或无落地页则不显示推广栏
+    if (!config.enabled || config.url.isBlank()) {
         Spacer(modifier = Modifier.height(0.dp))
         return
     }

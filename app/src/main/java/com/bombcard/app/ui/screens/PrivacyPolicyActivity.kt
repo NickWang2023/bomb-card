@@ -20,7 +20,13 @@ import com.bombcard.app.ui.theme.WarmWhite
 /**
  * 隐私政策页面
  * 建议部署到线上（如 GitHub Pages）后，将此页面作为备份/离线版本
+ *
+ * TODO(上架前，5分钟)：工信部备案通过后，把真实联系方式填到下方常量中。
+ * 届时正文会自动展示邮箱/公众号；不填则只展示 GitHub Issues 渠道。
  */
+private const val CONTACT_EMAIL = ""  // 例：你的真实邮箱（请勿使用 example.com 占位）
+private const val CONTACT_WECHAT = "" // 例：你的真实公众号名称
+
 class PrivacyPolicyActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -74,7 +80,7 @@ fun PrivacyPolicyScreen(onBack: () -> Unit) {
             Spacer(modifier = Modifier.height(16.dp))
 
             SectionTitle("一、导言")
-            BodyText("70b8弹卡片（以下简称“我们”）高度重视用户的隐私与个人信息保护。为了给您提供更好的产品体验，我们会根据《中华人民共和国个人信息保护法》等法律法规的规定，充分保障您的信息安全。本隐私政策将帮助您了解我们如何收集、使用、保存和共享您的个人信息。")
+            BodyText("炸弹卡片（以下简称“我们”）高度重视用户的隐私与个人信息保护。为了给您提供更好的产品体验，我们会根据《中华人民共和国个人信息保护法》等法律法规的规定，充分保障您的信息安全。本隐私政策将帮助您了解我们如何收集、使用、保存和共享您的个人信息。")
 
             SectionTitle("二、信息收集范围及目的")
             BodyText("本应用为工具类应用，主要功能为本地展示正能量卡片内容。在使用过程中，我们不会主动收集您的个人身份信息、通话记录、短信、联系人等敏感信息。")
@@ -101,8 +107,13 @@ fun PrivacyPolicyScreen(onBack: () -> Unit) {
 
             SectionTitle("六、联系我们")
             BodyText("如果您对本隐私政策有任何疑问、意见或建议，欢迎您通过以下方式与我们联系：")
-            BulletItem("邮箱：nickwang2023@example.com（请替换为真实邮箱）")
-            BulletItem("公众号：炸弹卡片（请替换为真实公众号）")
+            BulletItem("GitHub Issues：https://github.com/NickWang2023/bomb-card/issues（推荐，我们会尽快回复）")
+            if (CONTACT_EMAIL.isNotBlank()) {
+                BulletItem("邮箱：$CONTACT_EMAIL")
+            }
+            if (CONTACT_WECHAT.isNotBlank()) {
+                BulletItem("公众号：$CONTACT_WECHAT")
+            }
 
             SectionTitle("七、政策更新")
             BodyText("我们可能会不时对本隐私政策进行修订。修订后的政策将在应用内提示或通过其他合适方式通知您。如果您在政策更新后继续使用本应用，即视为您已接受修订后的政策。")

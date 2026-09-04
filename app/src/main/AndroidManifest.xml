@@ -7,7 +7,7 @@
     <!-- 本应用不需要读取外部存储，配置文件通过 assets 和内部存储管理 -->
 
     <application
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -15,10 +15,11 @@
         android:theme="@style/Theme.炸弹卡片"
         android:usesCleartextTraffic="false">
 
-        <!-- APP备案号：完成工信部备案后填充此处 -->
+        <!-- APP备案号：工信部备案通过后填入（格式如：京ICP备XXXXXXXX号-X）。
+             留空时“关于”页不会展示该行，避免把占位符暴露给审核与用户。 -->
         <meta-data
             android:name="app_beian_number"
-            android:value="请填写备案号" />
+            android:value="" />
 
         <activity
             android:name=".MainActivity"

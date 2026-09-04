@@ -5,17 +5,21 @@ import org.json.JSONObject
 import java.io.File
 
 /**
- * 配置管理器 - 从本地文件读取配置
- * 配置文件路径：/sdcard/Download/bombcard_config.json
+ * 配置管理器 - 读取“底部推广栏”配置
+ *
+ * 注意：配置文件不会随 APK 打包，普通用户侧永远读不到外部文件，
+ * 因此这里返回的默认值就是发布版的实际行为。
+ * 默认 enabled=false：未配置真实落地页前，推广栏不显示（避免死链/诱导外链被审核拒绝）。
+ * 上线后可改为从 assets 或远程接口读取，实现“不重打包远程开关”。
  */
 object ConfigManager {
     
     data class BottomLinkConfig(
         val title: String = "💣 想学做这款APP？",
         val subtitle: String = "1元解锁完整开发教程",
-        val url: String = "https://mp.weixin.qq.com/s/XXXXX",
+        val url: String = "",
         val buttonText: String = "立即查看",
-        val enabled: Boolean = true
+        val enabled: Boolean = false
     )
     
     private var cachedConfig: BottomLinkConfig? = null
@@ -50,9 +54,9 @@ object ConfigManager {
                 BottomLinkConfig(
                     title = linkJson.optString("title", "💣 想学做这款APP？"),
                     subtitle = linkJson.optString("subtitle", "1元解锁完整开发教程"),
-                    url = linkJson.optString("url", "https://mp.weixin.qq.com/s/XXXXX"),
+                    url = linkJson.optString("url", ""),
                     buttonText = linkJson.optString("button_text", "立即查看"),
-                    enabled = linkJson.optBoolean("enabled", true)
+                    enabled = linkJson.optBoolean("enabled", false)
                 )
             } else {
                 BottomLinkConfig()
@@ -64,16 +68,16 @@ object ConfigManager {
     }
     
     /**
-     * 获取默认配置文件内容（用于用户参考）
+     * 获取默认配置文件内容（供接入方参考；发布版不读取外部文件，仅用上面的内置默认值）
      */
     fun getDefaultConfig(): String {
         return """{
   "bottom_link": {
     "title": "💣 想学做这款APP？",
     "subtitle": "1元解锁完整开发教程",
-    "url": "https://mp.weixin.qq.com/s/XXXXX",
+    "url": "https://mp.weixin.qq.com/s/你的真实文章ID",
     "button_text": "立即查看",
-    "enabled": true
+    "enabled": false
   }
 }""".trimIndent()
     }

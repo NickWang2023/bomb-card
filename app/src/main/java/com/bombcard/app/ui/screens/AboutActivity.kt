@@ -208,8 +208,9 @@ fun AboutScreen(onBack: () -> Unit) {
 
             Spacer(modifier = Modifier.weight(1f))
 
+            // TODO(上架前)：与工信部 APP 备案主体保持一致（个人备案通常写开发者本人真实姓名/备案主体名）
             Text(
-                text = "© 2026 明隆智能 版权所有",
+                text = "© 2026 Nick Wang 版权所有",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.outline,
                 textAlign = TextAlign.Center

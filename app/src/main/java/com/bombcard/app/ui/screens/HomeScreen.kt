@@ -21,13 +21,29 @@ import com.bombcard.app.ui.components.BombCard
 import com.bombcard.app.ui.components.DateHeader
 import com.bombcard.app.ui.components.WeatherWidget
 import com.bombcard.app.ui.theme.*
+import kotlinx.coroutines.delay
+import java.util.Calendar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen() {
     val context = LocalContext.current
-    var currentCard by remember { mutableStateOf(CardRepository.getRandomCard()) }
+    // 默认展示“今日卡”（同日确定性、次日自动更换），用户仍可点“换一张”随机浏览
+    var currentCard by remember { mutableStateOf(CardRepository.getDailyCard()) }
     var menuExpanded by remember { mutableStateOf(false) }
+
+    // App 常驻跨天时（如后台挂过夜），每分钟检查一次日期，跨日自动切换到新一天的今日卡
+    var displayedDayOfYear by remember { mutableIntStateOf(Calendar.getInstance().get(Calendar.DAY_OF_YEAR)) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(60_000)
+            val now = Calendar.getInstance()
+            if (now.get(Calendar.DAY_OF_YEAR) != displayedDayOfYear) {
+                displayedDayOfYear = now.get(Calendar.DAY_OF_YEAR)
+                currentCard = CardRepository.getDailyCard()
+            }
+        }
+    }
 
     Scaffold(
         topBar = {

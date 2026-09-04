@@ -2,8 +2,8 @@
   "bottom_link": {
     "title": "💣 想学做这款APP？",
     "subtitle": "1元解锁完整开发教程",
-    "url": "https://mp.weixin.qq.com/s/XXXXX",
+    "url": "https://mp.weixin.qq.com/s/你的真实文章ID",
     "button_text": "立即查看",
-    "enabled": true
+    "enabled": false
   }
 }

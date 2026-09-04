@@ -1,0 +1,25 @@
+# --- Gradle / Android ---
+.gradle/
+build/
+app/build/
+local.properties
+captures/
+*.apk
+*.aab
+
+# --- 签名与密钥（严禁提交） ---
+*.keystore
+*.jks
+keystore.properties
+secrets.properties
+
+# --- IDE ---
+.idea/
+*.iml
+.vscode/
+
+# --- macOS ---
+.DS_Store
+
+# --- 私人素材与文档（内容已内置在代码中，避免仓库臃肿/泄密） ---
+心灵点滴*.txt
