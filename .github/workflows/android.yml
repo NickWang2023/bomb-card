@@ -26,10 +26,80 @@ jobs:
       
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
-      
+
+    # Restore a deterministic debug keystore from the repo secret so every
+    # build signs the APK with the SAME certificate.
+    #   - If KEYSTORE_BASE64 secret is set: decode it into ~/.android/debug.keystore
+    #   - Otherwise: generate a fresh one (first run only) — this APK will install
+    #     fine as a fresh install, but re-installing a NEWER build of it will fail
+    #     with a certificate mismatch until KEYSTORE_BASE64 is configured.
+    - name: Restore / create debug keystore (deterministic signing)
+      id: keystore
+      shell: bash
+      env:
+        KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      run: |
+        set -euo pipefail
+        mkdir -p "$HOME/.android"
+        KS="$HOME/.android/debug.keystore"
+        if [ -n "${KEYSTORE_BASE64:-}" ]; then
+          echo "$KEYSTORE_BASE64" | base64 -d > "$KS"
+          echo "Restored debug keystore from secret (deterministic signing)"
+        else
+          keytool -genkeypair -v \
+            -keystore "$KS" \
+            -alias androiddebugkey \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass android -keypass android \
+            -dname "CN=Android Debug,O=Android,C=US" \
+            -noprompt >/dev/null 2>&1
+          echo "Generated a fresh debug keystore. For stable re-installs, upload"
+          echo "this keystore's base64 to the KEYSTORE_BASE64 repo secret."
+          # Expose the generated keystore so it can be promoted to a secret
+          # for deterministic signing on later runs.
+          base64 < "$KS" > debug-keystore-b64.txt
+          echo "generated=true" >> "$GITHUB_OUTPUT"
+        fi
+
     - name: Build with Gradle
       run: gradle assembleDebug
-      
+
+    # Verify the APK is actually signed and print its certificate fingerprint
+    # so we can confirm signing worked before downloading/installing.
+    - name: Verify APK signature
+      shell: bash
+      run: |
+        set -euo pipefail
+        APK=$(find app/build/outputs/apk -name '*.apk' | head -1)
+        echo "APK file: $APK"
+        ls -la "$APK"
+        # unzip lists META-INF signing entries (v1) — presence indicates a signed APK
+        echo "--- META-INF signature entries ---"
+        unzip -l "$APK" | grep -iE "META-INF/.*\.(RSA|DSA|EC)|APK SIGNATURE" || echo "NO V1 SIGNATURE FILES FOUND"
+        echo "--- Signature scheme via apksigner (if available) ---"
+        SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+        BT=$(find "$SDK/build-tools" -maxdepth 1 -type d 2>/dev/null | sort -V | tail -1)
+        if [ -n "$BT" ] && [ -x "$BT/apksigner" ]; then
+          "$BT/apksigner" verify --print-certs "$APK" 2>&1
+        else
+          echo "apksigner not found under $SDK; printing v1 signature cert via keytool"
+          for sig in $(unzip -l "$APK" | grep -oiE "META-INF/.*\.(RSA|DSA|EC)" | awk '{print $4}'); do
+            unzip -p "$APK" "$sig" | keytool -printcert -file - 2>/dev/null \
+              | grep -E "Owner|SHA256|Valid" | head
+          done
+        fi
+
+    # Share the freshly-generated keystore (only present when no secret was
+    # configured) so it can be added to the KEYSTORE_BASE64 secret for stable
+    # re-installs on later runs.
+    - name: Upload debug keystore (first-run bootstrap)
+      if: steps.keystore.outputs.generated == 'true'
+      uses: actions/upload-artifact@v4
+      with:
+        name: debug-keystore-bootstrap
+        path: debug-keystore-b64.txt
+        if-no-files-found: ignore
+
     - name: Upload APK
       uses: actions/upload-artifact@v4
       with:

@@ -40,11 +40,15 @@ fun WeatherWidget() {
             .fillMaxWidth()
             .height(80.dp)
             .clickable {
-                try {
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(config.url))
-                    context.startActivity(intent)
-                } catch (e: Exception) {
-                    e.printStackTrace()
+                // 无 URL 时不跳转（不再加载本项目 GitHub 链接）
+                val url = config.url
+                if (url.isNotBlank()) {
+                    try {
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                        context.startActivity(intent)
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                    }
                 }
             }
     ) {

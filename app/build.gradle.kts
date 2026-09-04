@@ -41,6 +41,24 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+
+    // Use a stable debug signing config so CI-built APKs carry a consistent
+    // certificate and install cleanly on devices. Falls back to the SDK
+    // default debug keystore when the explicit one is absent (local build).
+    // v1SigningEnabled is forced on so the APK carries a META-INF certificate
+    // that installers / old-Android builds can read (v2/v3 alone is not enough
+    // for every device/installer).
+    signingConfigs {
+        getByName("debug") {
+            val home = System.getProperty("user.home")
+            storeFile = file("$home/.android/debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+            enableV1Signing = true
+            enableV2Signing = true
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
