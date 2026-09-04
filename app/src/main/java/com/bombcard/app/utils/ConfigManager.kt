@@ -1,7 +1,6 @@
 package com.bombcard.app.utils
 
 import android.content.Context
-import android.os.Environment
 import org.json.JSONObject
 import java.io.File
 
@@ -12,10 +11,10 @@ import java.io.File
 object ConfigManager {
     
     data class BottomLinkConfig(
-        val title: String = "💣 炸弹卡片",
-        val subtitle: String = "点击了解更多 · 每日心灵鸡汤",
-        val url: String = "https://github.com/NickWang2023/bomb-card",
-        val buttonText: String = "去看看",
+        val title: String = "💣 想学做这款APP？",
+        val subtitle: String = "1元解锁完整开发教程",
+        val url: String = "https://mp.weixin.qq.com/s/XXXXX",
+        val buttonText: String = "立即查看",
         val enabled: Boolean = true
     )
     
@@ -35,13 +34,12 @@ object ConfigManager {
     }
     
     private fun loadConfigFromFile(context: Context): BottomLinkConfig {
+        // 仅从应用内部存储读取配置（无需申请外部存储权限）
         val possiblePaths = listOf(
-            File(Environment.getExternalStorageDirectory(), "Download/bombcard_config.json"),
-            File(Environment.getExternalStorageDirectory(), "bombcard_config.json"),
-            File(context.getExternalFilesDir(null), "bombcard_config.json"),
-            File(context.filesDir, "bombcard_config.json")
+            File(context.filesDir, "bombcard_config.json"),
+            File(context.getExternalFilesDir(null), "bombcard_config.json")
         )
-        
+
         val configFile = possiblePaths.find { it.exists() && it.canRead() }
         
         return try {
@@ -50,10 +48,10 @@ object ConfigManager {
                 val linkJson = json.optJSONObject("bottom_link") ?: return BottomLinkConfig()
                 
                 BottomLinkConfig(
-                    title = linkJson.optString("title", "💣 炸弹卡片"),
-                    subtitle = linkJson.optString("subtitle", "点击了解更多 · 每日心灵鸡汤"),
-                    url = linkJson.optString("url", "https://github.com/NickWang2023/bomb-card"),
-                    buttonText = linkJson.optString("button_text", "去看看"),
+                    title = linkJson.optString("title", "💣 想学做这款APP？"),
+                    subtitle = linkJson.optString("subtitle", "1元解锁完整开发教程"),
+                    url = linkJson.optString("url", "https://mp.weixin.qq.com/s/XXXXX"),
+                    buttonText = linkJson.optString("button_text", "立即查看"),
                     enabled = linkJson.optBoolean("enabled", true)
                 )
             } else {
@@ -71,10 +69,10 @@ object ConfigManager {
     fun getDefaultConfig(): String {
         return """{
   "bottom_link": {
-    "title": "💣 炸弹卡片",
-    "subtitle": "点击了解更多 · 每日心灵鸡汤",
-    "url": "https://github.com/NickWang2023/bomb-card",
-    "button_text": "去看看",
+    "title": "💣 想学做这款APP？",
+    "subtitle": "1元解锁完整开发教程",
+    "url": "https://mp.weixin.qq.com/s/XXXXX",
+    "button_text": "立即查看",
     "enabled": true
   }
 }""".trimIndent()

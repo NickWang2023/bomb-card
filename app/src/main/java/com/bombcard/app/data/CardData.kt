@@ -1,7 +1,6 @@
 package com.bombcard.app.data
 
 import android.content.Context
-import android.os.Environment
 import java.io.File
 
 data class SoulCard(
@@ -269,12 +268,10 @@ object CardRepository {
     private fun loadCardsFromFile(context: Context): List<SoulCard> {
         val cards = mutableListOf<SoulCard>()
 
-        // 尝试多个路径
+        // 仅从应用内部存储读取用户自定义素材（无需申请外部存储权限）
         val possiblePaths = listOf(
-            File(Environment.getExternalStorageDirectory(), "Download/心灵点滴.txt"),
-            File(Environment.getExternalStorageDirectory(), "心灵点滴.txt"),
-            File(context.getExternalFilesDir(null), "心灵点滴.txt"),
-            File(context.filesDir, "心灵点滴.txt")
+            File(context.filesDir, "心灵点滴.txt"),
+            File(context.getExternalFilesDir(null), "心灵点滴.txt")
         )
 
         val file = possiblePaths.find { it.exists() && it.canRead() }

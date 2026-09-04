@@ -4,8 +4,7 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
-    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+    <!-- 本应用不需要读取外部存储，配置文件通过 assets 和内部存储管理 -->
 
     <application
         android:allowBackup="true"
@@ -14,7 +13,13 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.炸弹卡片"
-        android:usesCleartextTraffic="true">
+        android:usesCleartextTraffic="false">
+
+        <!-- APP备案号：完成工信部备案后填充此处 -->
+        <meta-data
+            android:name="app_beian_number"
+            android:value="请填写备案号" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -24,6 +29,20 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- 隐私政策页面 -->
+        <activity
+            android:name=".ui.screens.PrivacyPolicyActivity"
+            android:exported="false"
+            android:label="隐私政策"
+            android:theme="@style/Theme.炸弹卡片" />
+
+        <!-- 关于页面 -->
+        <activity
+            android:name=".ui.screens.AboutActivity"
+            android:exported="false"
+            android:label="关于"
+            android:theme="@style/Theme.炸弹卡片" />
     </application>
 
 </manifest>

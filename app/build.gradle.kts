@@ -11,20 +11,34 @@ android {
         applicationId = "com.bombcard.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
+    }
+
+    signingConfigs {
+        // 发布时需要配置正式的 release 签名
+        // 步骤：1) 生成 keystore  2) 填充下方配置  3) 将 keystore 放在 app/ 目录下（不提交到 Git）
+        create("release") {
+            storeFile = file("bombcard-release.keystore")
+            storePassword = System.getenv("KEYSTORE_PASSWORD") ?: "your_keystore_password"
+            keyAlias = System.getenv("KEY_ALIAS") ?: "bombcard"
+            keyPassword = System.getenv("KEY_PASSWORD") ?: "your_key_password"
+        }
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            signingConfig = signingConfigs.getByName("release")
         }
         debug {
             isDebuggable = true
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
     compileOptions {
