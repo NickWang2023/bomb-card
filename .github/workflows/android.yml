@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [ main, master ]
 
+# Required so the release step can create Releases with the built-in token.
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -105,3 +109,38 @@ jobs:
       with:
         name: app-debug
         path: app/build/outputs/apk/debug/*.apk
+
+    # Rename the APK to carry version info so multiple releases stay distinguishable.
+    - name: Prepare APK for release
+      id: apk
+      shell: bash
+      run: |
+        set -euo pipefail
+        SRC=$(find app/build/outputs/apk/debug -name '*.apk' | head -1)
+        VER=$(grep -oE 'versionName = "[^"]+"' app/build.gradle.kts | head -1 | sed -E 's/.*"([^"]+)"/\1/')
+        NAME="bomb-card-v${VER}.apk"
+        cp "$SRC" "$NAME"
+        echo "name=$NAME" >> "$GITHUB_OUTPUT"
+        echo "Prepared $NAME"
+
+    # Publish a GitHub Release with the APK attached, so the tester gets a
+    # direct download link instead of digging through Actions artifacts.
+    - name: Publish GitHub Release
+      if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        VER=$(grep -oE 'versionName = "[^"]+"' app/build.gradle.kts | head -1 | sed -E 's/.*"([^"]+)"/\1/')
+        TAG="v${VER}"
+        APK="${{ steps.apk.outputs.name }}"
+        if gh release view "$TAG" >/dev/null 2>&1; then
+          echo "Release $TAG already exists, uploading asset"
+          gh release upload "$TAG" "$APK" --clobber
+        else
+          gh release create "$TAG" "$APK" \
+            --title "炸弹卡片 ${TAG}" \
+            --notes "自动构建于 $(date -u '+%Y-%m-%d %H:%M UTC')\n\ncommit: ${{ github.sha }}"
+        fi
+        echo "Release: https://github.com/${{ github.repository }}/releases/tag/$TAG"
