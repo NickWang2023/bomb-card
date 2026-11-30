@@ -81,8 +81,10 @@ fun BombCard(
                     text = card.content,
                     style = MaterialTheme.typography.bodyLarge,
                     color = DarkText,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = 8.dp)
+                    textAlign = TextAlign.Start,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp)
                 )
                 
                 Spacer(modifier = Modifier.height(16.dp))
